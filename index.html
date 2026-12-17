@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CaixaTR Codara - Sistema de Gestão & PDV Delivery</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0088ff">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="TRCodara">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="vendor/chart.umd.js"></script>
+</head>
+<body>
+
+    <!-- TELA DE BLOQUEIO DE ATIVAÇÃO -->
+    <div id="tela-bloqueio" class="modal-overlay hidden">
+        <div class="modal-card activation-card">
+            <div class="logo">
+                <h2>CaixaTR <span>Codara</span></h2>
+            </div>
+            <h3>Ativação do Sistema de Gestão</h3>
+            <p>Este aplicativo é de uso exclusivo para clientes autorizados. Insira sua chave de licença para ativar:</p>
+            <div class="form-group">
+                <input type="text" id="input-chave-licenca" placeholder="DIGITE SUA CHAVE..." style="text-align: center; text-transform: uppercase; letter-spacing: 2px; font-weight: bold;">
+            </div>
+            <button onclick="verificarChaveAtivacao()" class="btn-sucesso btn-activate">
+                🔑 Ativar Aplicativo
+            </button>
+            <p class="support-mail">Suporte Comercial: contato@trcodara.com</p>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="container">
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">⚡</div>
+                <h2>CaixaTR<span>Codara</span></h2>
+            </div>
+            
+            <nav class="menu">
+                <div class="sidebar-separator">Primeiros Passos</div>
+                <button id="btn-onboarding" onclick="alternarTela('onboarding')">
+                    <span class="menu-icon">🏠</span> <span class="menu-text">Guia de Início</span>
+                </button>
+
+                <div class="sidebar-separator">Operacional</div>
+                <button id="btn-caixa" class="active" onclick="alternarTela('caixa')">
+                    <span class="menu-icon">🛒</span> <span class="menu-text">PDV / Caixa</span> <small class="shortcut-badge">[F2]</small>
+                </button>
+                <button id="btn-vendas" onclick="alternarTela('vendas')">
+                    <span class="menu-icon">🧾</span> <span class="menu-text">Vendas</span> <small class="shortcut-badge">[F4]</small>
+                </button>
+                <button id="btn-controle-caixa" onclick="alternarTela('controle-caixa')">
+                    <span class="menu-icon">💰</span> <span class="menu-text">Fluxo de Caixa</span>
+                </button>
+                <button id="btn-pendentes" onclick="alternarTela('pendentes')">
+                    <span class="menu-icon">📋</span> <span class="menu-text">Pendentes (Fiado)</span> <small class="shortcut-badge">[F7]</small>
+                </button>
+
+                <div class="sidebar-separator">Insumos & Fichas</div>
+                <button id="btn-ingredientes" onclick="alternarTela('ingredientes')">
+                    <span class="menu-icon">🧪</span> <span class="menu-text">Ingredientes & Compras</span>
+                </button>
+                <button id="btn-produtos" onclick="alternarTela('produtos')">
+                    <span class="menu-icon">📦</span> <span class="menu-text">Produtos</span> <small class="shortcut-badge">[F3]</small>
+                </button>
+                <button id="btn-ficha-tecnica" onclick="alternarTela('ficha-tecnica')">
+                    <span class="menu-icon">📄</span> <span class="menu-text">Ficha Técnica</span>
+                </button>
+
+                <div class="sidebar-separator">Gestão & Inteligência</div>
+                <button id="btn-precificacao" onclick="alternarTela('precificacao')">
+                    <span class="menu-icon">🏷️</span> <span class="menu-text">Precificação</span>
+                </button>
+                <button id="btn-simulador" onclick="alternarTela('simulador')">
+                    <span class="menu-icon">🚀</span> <span class="menu-text">Simulador iFood</span>
+                </button>
+                <button id="btn-despesas" onclick="alternarTela('despesas')">
+                    <span class="menu-icon">💸</span> <span class="menu-text">Despesas</span>
+                </button>
+                <button id="btn-dashboard" onclick="alternarTela('dashboard')">
+                    <span class="menu-icon">📊</span> <span class="menu-text">Dashboard</span>
+                </button>
+                <button id="btn-relatorios" onclick="alternarTela('relatorios')" class="btn-inteligencia-nav">
+                    <span class="menu-icon">📈</span> <span class="menu-text">Relatórios</span> <span id="cadeado-dashboard" class="status-indicator">🔒</span>
+                </button>
+
+                <div class="sidebar-separator">Sistema</div>
+                <button id="btn-configuracoes" onclick="alternarTela('configuracoes')">
+                    <span class="menu-icon">⚙️</span> <span class="menu-text">Configurações</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer-info">
+                <div class="footer-info-title">Atalhos Rápidos</div>
+                <div class="footer-info-row"><span>F8</span> Finalizar Venda</div>
+                <div class="footer-info-row"><span>Qtd*</span> Ex: 5*açai</div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- VIEW: GUIA DE INÍCIO / ONBOARDING -->
+            <section id="tela-onboarding" class="tela-section hidden">
+                <header class="main-header intelligence-header">
+                    <div>
+                        <h1>🏠 Guia de Início & Onboarding do Delivery</h1>
+                        <p class="intelligence-subtitle">Passo a passo simples para organizar seu negócio do começo ao fim</p>
+                    </div>
+                </header>
+
+                <div class="card" style="margin-bottom: 24px;">
+                    <h3 style="color:var(--azul-brilhante); font-size:16px;">📌 SIGA OS PASSOS PARA A GESTÃO PERFEITA</h3>
+                    <div class="onboarding-steps-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-top:16px;">
+                        <div class="saas-card" onclick="alternarTela('configuracoes')" style="cursor:pointer;">
+                            <div style="font-size:24px; margin-bottom:8px;">1️⃣ ⚙️ CONFIGURAÇÕES</div>
+                            <strong style="color:#fff;">Cadastre Custos Fixos</strong>
+                            <p style="font-size:12px; color:var(--texto-mutado); margin-top:4px;">Preencha aluguel, luz, pró-labore, taxas de cartão, impostos e metas.</p>
+                        </div>
+                        <div class="saas-card" onclick="alternarTela('ingredientes')" style="cursor:pointer;">
+                            <div style="font-size:24px; margin-bottom:8px;">2️⃣ 🧾 INGREDIENTES</div>
+                            <strong style="color:#fff;">Cadastre Compras de Insumos</strong>
+                            <p style="font-size:12px; color:var(--texto-mutado); margin-top:4px;">Registre o valor pago, volume comprado e % de perda. O custo por grama sai automático!</p>
+                        </div>
+                        <div class="saas-card" onclick="alternarTela('ficha-tecnica')" style="cursor:pointer;">
+                            <div style="font-size:24px; margin-bottom:8px;">3️⃣ 🍔 FICHA TÉCNICA</div>
+                            <strong style="color:#fff;">Monte as Receitas</strong>
+                            <p style="font-size:12px; color:var(--texto-mutado); margin-top:4px;">Informe a quantidade de cada ingrediente e embalagem do produto.</p>
+                        </div>
+                        <div class="saas-card" onclick="alternarTela('precificacao')" style="cursor:pointer;">
+                            <div style="font-size:24px; margin-bottom:8px;">4️⃣ 🏷️ PRECIFICAÇÃO</div>
+                            <strong style="color:#fff;">Preço Sugerido & Margem</strong>
+                            <p style="font-size:12px; color:var(--texto-mutado); margin-top:4px;">O sistema calcula o preço mínimo e por aplicativo (iFood, Brendi, 99Food) com 1 clique.</p>
+                        </div>
+                        <div class="saas-card" onclick="alternarTela('simulador')" style="cursor:pointer;">
+                            <div style="font-size:24px; margin-bottom:8px;">5️⃣ 🚀 SIMULADOR</div>
+                            <strong style="color:#fff;">Simular Campanhas iFood</strong>
+                            <p style="font-size:12px; color:var(--texto-mutado); margin-top:4px;">Descubra se vale a pena participar de cupons e campanhas inteligentes.</p>
+                        </div>
+                        <div class="saas-card" onclick="alternarTela('caixa')" style="cursor:pointer;">
+                            <div style="font-size:24px; margin-bottom:8px;">6️⃣ 🛒 VENDER NO PDV</div>
+                            <strong style="color:#fff;">Vendas e Caixa Integrados</strong>
+                            <p style="font-size:12px; color:var(--texto-mutado); margin-top:4px;">Registre vendas no balcão/delivery. O caixa é atualizado sozinho.</p>
+                        </div>
+                        <div class="saas-card" onclick="alternarTela('despesas')" style="cursor:pointer;">
+                            <div style="font-size:24px; margin-bottom:8px;">7️⃣ 💸 DESPESAS</div>
+                            <strong style="color:#fff;">Lançar Saídas</strong>
+                            <p style="font-size:12px; color:var(--texto-mutado); margin-top:4px;">Organize compras, contas a pagar e saídas do caixa.</p>
+                        </div>
+                        <div class="saas-card" onclick="alternarTela('dashboard')" style="cursor:pointer;">
+                            <div style="font-size:24px; margin-bottom:8px;">8️⃣ 📊 DASHBOARD</div>
+                            <strong style="color:#fff;">Lucro Real & Alertas</strong>
+                            <p style="font-size:12px; color:var(--texto-mutado); margin-top:4px;">Acompanhe o faturamento, ticket médio, margem real e saúde operacional.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: CAIXA / PDV -->
+            <section id="tela-caixa" class="tela-section">
+                <header class="main-header">
+                    <h1>Frente de Caixa (PDV)</h1>
+                    <div class="pdv-header-right">
+                        <span id="faturamento-dia-badge" class="premium-badge-plan">Hoje: R$ 0,00</span>
+                    </div>
+                </header>
+
+                <div class="caixa-grid">
+                    <div class="col-esquerda">
+                        <div class="card card-leitor" style="position: relative;">
+                            <h3>Leitura de Código / Pesquisa de Produto</h3>
+                            <input type="text" id="codigo-barras" placeholder="Digite o código ou nome do produto..." autofocus autocomplete="off">
+                            <div id="sugestoes-container" class="sugestoes-lista hidden"></div>
+                        </div>
+
+                        <div class="card card-carrinho">
+                            <h3>Carrinho de Compras</h3>
+                            <div class="table-container">
+                                <table id="tabela-carrinho">
+                                    <thead>
+                                        <tr>
+                                            <th>Produto</th>
+                                            <th>Qtd</th>
+                                            <th>Preço Unit.</th>
+                                            <th>Total</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-direita">
+                        <div class="card card-resumo">
+                            <h3>Resumo da Venda</h3>
+                            <div class="total-venda">
+                                <p>TOTAL DA VENDA:</p>
+                                <span id="valor-total">R$ 0,00</span>
+                            </div>
+                            <button id="btn-finalizar" onclick="abrirModalPagamento()">FINALIZAR VENDA [F8]</button>
+                        </div>
+
+                        <div class="card card-ultimas">
+                            <h3>Últimas Vendas</h3>
+                            <ul id="lista-ultimas-vendas"></ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: VENDAS -->
+            <section id="tela-vendas" class="tela-section hidden">
+                <header class="main-header intelligence-header">
+                    <div>
+                        <h1>Histórico de Vendas</h1>
+                        <p class="intelligence-subtitle">Consultar, filtrar e fechar caixa do turno</p>
+                    </div>
+                    <div class="select-filter-wrapper">
+                        <select id="filtro-vendas-periodo" onchange="renderizarTabelaVendas()" class="saas-select-periodo">
+                            <option value="hoje" selected>Hoje</option>
+                            <option value="7dias">Últimos 7 dias</option>
+                            <option value="30dias">Últimos 30 dias</option>
+                            <option value="tudo">Todas as Vendas</option>
+                        </select>
+                        <button class="saas-btn-primary" onclick="exportarEFecharCaixa()">🔒 Fechar Caixa do Dia</button>
+                    </div>
+                </header>
+
+                <div class="row-metrics-penta" style="margin-bottom: 24px;">
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-faturamento-icon">💰</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Faturamento Filtrado</span>
+                            <h2 id="vendas-kpi-total">R$ 0,00</h2>
+                        </div>
+                    </div>
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-vendas-icon">🛒</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Qtd. Pedidos</span>
+                            <h2 id="vendas-kpi-qtd">0</h2>
+                        </div>
+                    </div>
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-ticket-icon">🎯</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Ticket Médio</span>
+                            <h2 id="vendas-kpi-ticket">R$ 0,00</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Registros de Vendas</h3>
+                    <div id="historico-vendas-geral"></div>
+                </div>
+            </section>
+
+            <!-- VIEW: FLUXO DE CAIXA -->
+            <section id="tela-controle-caixa" class="tela-section hidden">
+                <header class="main-header intelligence-header">
+                    <div>
+                        <h1>Controle e Fluxo de Caixa</h1>
+                        <p class="intelligence-subtitle">Gestão financeira de saldo inicial, entradas, saídas e saldos</p>
+                    </div>
+                    <div class="select-filter-wrapper">
+                        <button class="saas-btn-primary" onclick="abrirModalEntradaCaixa()">+ Nova Entrada / Suprimento</button>
+                    </div>
+                </header>
+
+                <div class="card" style="margin-bottom:20px; padding:15px; display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <span style="font-size:12px; color:var(--texto-mutado);">SALDO INICIAL DO CAIXA:</span>
+                        <input type="number" id="caixa-saldo-inicial-ipt" step="0.01" value="0.00" onchange="salvarSaldoInicialCaixa()" style="width:140px; margin-left:10px; font-weight:bold; color:var(--azul-brilhante);">
+                    </div>
+                    <span style="font-size:12px; color:var(--texto-mutado);">Soma automática: Saldo Inicial + Entradas - Saídas</span>
+                </div>
+
+                <div class="row-metrics-penta" style="margin-bottom: 24px;">
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-faturamento-icon">💵</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Total Entradas (Vendas + Supr.)</span>
+                            <h2 id="caixa-entradas-val" class="text-green">R$ 0,00</h2>
+                        </div>
+                    </div>
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-volume-icon">💸</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Total Saídas / Despesas</span>
+                            <h2 id="caixa-saidas-val" style="color:var(--vermelho-erro)">R$ 0,00</h2>
+                        </div>
+                    </div>
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-ticket-icon">🏦</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Saldo Atual em Caixa</span>
+                            <h2 id="caixa-saldo-val" class="text-blue">R$ 0,00</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Movimentações do Caixa</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Data / Hora</th>
+                                    <th>Tipo</th>
+                                    <th>Descrição / Origem</th>
+                                    <th>Forma Pagamento</th>
+                                    <th>Valor (R$)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-caixa-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: PENDENTES (FIADO) -->
+            <section id="tela-pendentes" class="tela-section hidden">
+                <header class="main-header">
+                    <h1>Controle de Contas Pendentes (Fiado)</h1>
+                </header>
+                <div class="card">
+                    <h3>Clientes com Débito em Aberto</h3>
+                    <div id="lista-vendas-pendentes" class="pendentes-grid-layout"></div>
+                </div>
+            </section>
+
+            <!-- VIEW: INGREDIENTES -->
+            <section id="tela-ingredientes" class="tela-section hidden">
+                <header class="main-header intelligence-header">
+                    <div>
+                        <h1>Cadastro de Ingredientes, Insumos & Compras</h1>
+                        <p class="intelligence-subtitle">Gestão de insumos, histórico de recompras e calculador de perda %</p>
+                    </div>
+                    <button class="saas-btn-primary" onclick="abrirModalIngrediente()">+ Nova Compra / Ingrediente</button>
+                </header>
+
+                <div id="box-alerta-impacto-custo" class="behavior-highlight-box hidden" style="margin-bottom:20px; border-color:var(--laranja-alerta);">
+                    <!-- Alerta preenchido via JS se um ingrediente subir de preço -->
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Ingrediente / Insumo</th>
+                                    <th>Categoria</th>
+                                    <th>Valor Pago (R$)</th>
+                                    <th>Qtd. Comprada</th>
+                                    <th>Unidade</th>
+                                    <th>Perda %</th>
+                                    <th>Custo Unit. Real</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-ingredientes-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: PRODUTOS -->
+            <section id="tela-produtos" class="tela-section hidden">
+                <header class="main-header intelligence-header">
+                    <div>
+                        <h1>Catálogo de Produtos</h1>
+                        <p class="intelligence-subtitle">Produtos comercializados no PDV e cardápios</p>
+                    </div>
+                    <button class="saas-btn-primary" onclick="abrirModalNovoProdutoCatalogo()">+ Novo Produto</button>
+                </header>
+                
+                <div class="card">
+                    <div class="table-container">
+                        <table id="tabela-produtos-cadastrados">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Nome do Produto</th>
+                                    <th>Categoria</th>
+                                    <th>Preço de Venda</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: FICHA TÉCNICA -->
+            <section id="tela-ficha-tecnica" class="tela-section hidden">
+                <header class="main-header intelligence-header">
+                    <div>
+                        <h1>Ficha Técnica & Engenharia de Cardápio</h1>
+                        <p class="intelligence-subtitle">Composição de receitas, embalagens e cálculo exato de CMV</p>
+                    </div>
+                </header>
+
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="select-produto-ficha">Selecione o Produto para Montar ou Editar Ficha Técnica:</label>
+                        <select id="select-produto-ficha" onchange="carregarFichaTecnicaProduto()" class="saas-select-periodo" style="width: 100%; font-size: 15px; padding: 12px;">
+                            <!-- Opções preenchidas dinamicamente -->
+                        </select>
+                    </div>
+                </div>
+
+                <div id="painel-ficha-conteudo" class="hidden">
+                    <div class="split-dashboard-grid-charts" style="margin-bottom: 24px;">
+                        <div class="card">
+                            <h3>Ingredientes da Receita</h3>
+                            <div id="ficha-linhas-ingredientes"></div>
+                            <button class="saas-btn-secondary" style="margin-top: 12px;" onclick="adicionarLinhaIngredienteFicha()">+ Adicionar Ingrediente</button>
+                        </div>
+
+                        <div class="card">
+                            <h3>Embalagens & Custos Adicionais</h3>
+                            <div id="ficha-linhas-embalagens"></div>
+                            <button class="saas-btn-secondary" style="margin-top: 12px;" onclick="adicionarLinhaEmbalagemFicha()">+ Adicionar Embalagem / Copo / Sacola</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="ai-header-wrapper" style="border:none; margin:0; padding:0;">
+                            <div class="ai-title-group">
+                                <span class="ai-avatar-icon">📊</span>
+                                <div>
+                                    <h3 id="ficha-resumo-titulo">Resumo da Ficha Técnica</h3>
+                                    <p id="ficha-resumo-sub">Custo de Insumos: R$ 0,00 | Embalagens: R$ 0,00</p>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 12px; color: var(--texto-mutado);">CUSTO TOTAL DA FICHA:</div>
+                                <div id="ficha-custo-total-val" style="font-size: 28px; font-weight: 800; color: var(--laranja-alerta);">R$ 0,00</div>
+                            </div>
+                        </div>
+                        <button class="btn-sucesso" style="margin-top: 18px;" onclick="salvarFichaTecnicaCompleta()">💾 Salvar Ficha Técnica do Produto</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: PRECIFICAÇÃO (REPRODUÇÃO FIEL DA ABA 🍔 PRODUTOS DA PLANILHA) -->
+            <section id="tela-precificacao" class="tela-section hidden">
+                <header class="main-header intelligence-header">
+                    <div>
+                        <h1>💰 Precificação de Produtos & Ficha Técnica Automática</h1>
+                        <p class="intelligence-subtitle">Selecione o produto para visualizar e editar os valores exatos da planilha de gestão.</p>
+                    </div>
+                </header>
+
+                <!-- SELETOR DE PRODUTO & CONTROLES SUPERIORES -->
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="form-grid">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="select-produto-precificacao">🍔 Selecione o Produto:</label>
+                            <select id="select-produto-precificacao" class="saas-select-periodo" style="width: 100%; font-size: 15px; padding: 12px;" onchange="carregarPrecificacaoProduto(this.value)">
+                                <!-- Preenchido dinamicamente via JS -->
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="precif-categoria-produto">📂 Categoria do Produto:</label>
+                            <input type="text" id="precif-categoria-produto" placeholder="Ex: Hambúrguer, Açaí" onchange="salvarCategoriaProdutoAtual(this.value)">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="precif-perda-produto">⚠️ % Perda / Desperdício:</label>
+                            <input type="number" id="precif-perda-produto" step="0.1" min="0" max="100" value="3.0" onchange="salvarPerdaProdutoAtual(this.value)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABELA 1: COMPOSIÇÃO DA FICHA TÉCNICA (INGREDIENTES E INSUMOS) -->
+                <div class="card" style="margin-bottom: 24px;">
+                    <h3>🧾 Ficha Técnica (Ingredientes e Embalagens)</h3>
+                    <p style="color:var(--texto-mutado); font-size:13px; margin-bottom:15px;">Selecione o ingrediente e a quantidade utilizada na receita. O custo por unidade e o total saem automaticamente.</p>
+
+                    <div class="table-container">
+                        <table class="data-table" id="tabela-precif-ingredientes">
+                            <thead>
+                                <tr>
+                                    <th style="width: 80px;">Cód</th>
+                                    <th>Ingrediente / Insumo</th>
+                                    <th style="width: 120px;">Qtde</th>
+                                    <th style="width: 80px;">Un</th>
+                                    <th style="width: 130px;">C. Unit. (R$)</th>
+                                    <th style="width: 130px;">C. Total (R$)</th>
+                                    <th style="width: 60px;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="precif-ingredientes-body">
+                                <!-- Linhas inseridas via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <button class="saas-btn-secondary" style="margin-top: 15px;" onclick="adicionarLinhaIngredientePrecificacao()">+ Adicionar Ingrediente / Embalagem</button>
+                </div>
+
+                <!-- CARDS DE RESUMO DE CUSTOS E MARKUP IDEAL -->
+                <div class="row-metrics-penta" style="margin-bottom: 24px;">
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-volume-icon">🛒</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Custo Receita (Insumos)</span>
+                            <h2 id="precif-val-custo-receita">R$ 0,00</h2>
+                        </div>
+                    </div>
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-faturamento-icon">📦</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Custo com Perda (+%)</span>
+                            <h2 id="precif-val-custo-com-perda">R$ 0,00</h2>
+                        </div>
+                    </div>
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-ticket-icon">📈</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Markup Ideal Aplicado</span>
+                            <h2 id="precif-val-markup-ideal" class="text-blue">1.35x</h2>
+                        </div>
+                    </div>
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-vendas-icon">💡</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Preço Sugerido (Balcão)</span>
+                            <h2 id="precif-val-preco-sugerido-balcao" class="text-green">R$ 0,00</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABELA 2: PREÇO PRATICADO, CMV % E PREÇOS POR PLATAFORMA DE DELIVERY -->
+                <div class="card">
+                    <h3>📱 Precificação por Plataforma de Delivery</h3>
+                    <p style="color:var(--texto-mutado); font-size:13px; margin-bottom:15px;">Preencha o preço praticado cobrado em cada aplicativo para analisar a margem real e o lucro líquido em cada canal de venda.</p>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Canal / Plataforma</th>
+                                    <th>Taxa App (%)</th>
+                                    <th>💡 Preço Sugerido</th>
+                                    <th>💲 Preço Praticado / Cobrado</th>
+                                    <th>💰 Lucro Líquido (R$)</th>
+                                    <th>📊 CMV %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>🏪 Balcão / Loja Física / WhatsApp</strong></td>
+                                    <td>0.00%</td>
+                                    <td id="plat-sugerido-balcao">R$ 0,00</td>
+                                    <td>
+                                        <input type="number" id="plat-praticado-balcao" step="0.50" value="0.00" style="width:110px; padding:6px;" onchange="recalcularPrecificacaoTotal()">
+                                    </td>
+                                    <td id="plat-lucro-balcao">R$ 0,00</td>
+                                    <td id="plat-cmv-balcao">0.0%</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>🛵 iFood Delivery</strong></td>
+                                    <td id="plat-taxa-ifood-pct">22.00%</td>
+                                    <td id="plat-sugerido-ifood">R$ 0,00</td>
+                                    <td>
+                                        <input type="number" id="plat-praticado-ifood" step="0.50" value="0.00" style="width:110px; padding:6px;" onchange="recalcularPrecificacaoTotal()">
+                                    </td>
+                                    <td id="plat-lucro-ifood">R$ 0,00</td>
+                                    <td id="plat-cmv-ifood">0.0%</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>📲 Brendi Delivery</strong></td>
+                                    <td id="plat-taxa-brendi-pct">5.00%</td>
+                                    <td id="plat-sugerido-brendi">R$ 0,00</td>
+                                    <td>
+                                        <input type="number" id="plat-praticado-brendi" step="0.50" value="0.00" style="width:110px; padding:6px;" onchange="recalcularPrecificacaoTotal()">
+                                    </td>
+                                    <td id="plat-lucro-brendi">R$ 0,00</td>
+                                    <td id="plat-cmv-brendi">0.0%</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>🛵 99Food Flex</strong></td>
+                                    <td id="plat-taxa-99food-pct">12.00%</td>
+                                    <td id="plat-sugerido-99food">R$ 0,00</td>
+                                    <td>
+                                        <input type="number" id="plat-praticado-99food" step="0.50" value="0.00" style="width:110px; padding:6px;" onchange="recalcularPrecificacaoTotal()">
+                                    </td>
+                                    <td id="plat-lucro-99food">R$ 0,00</td>
+                                    <td id="plat-cmv-99food">0.0%</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>➕ Outra Plataforma</strong></td>
+                                    <td id="plat-taxa-outra-pct">10.00%</td>
+                                    <td id="plat-sugerido-outra">R$ 0,00</td>
+                                    <td>
+                                        <input type="number" id="plat-praticado-outra" step="0.50" value="0.00" style="width:110px; padding:6px;" onchange="recalcularPrecificacaoTotal()">
+                                    </td>
+                                    <td id="plat-lucro-outra">R$ 0,00</td>
+                                    <td id="plat-cmv-outra">0.0%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="margin-top: 20px; text-align: right;">
+                        <button class="btn-sucesso" style="padding: 12px 24px; font-size: 15px;" onclick="salvarPrecificacaoProdutoAtual()">💾 Salvar Precificação do Produto</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: SIMULADOR IFOOD -->
+            <section id="tela-simulador" class="tela-section hidden">
+                <header class="main-header intelligence-header">
+                    <div>
+                        <h1>Simulador de Campanhas iFood & Cupons</h1>
+                        <p class="intelligence-subtitle">Simulação da aba '🎯 Simulador' para campanhas inteligentes (R$5 fixo) e cupons</p>
+                    </div>
+                </header>
+
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="simular-cupom-pct">% Cupom de Desconto oferecido pela Loja:</label>
+                            <input type="number" id="simular-cupom-pct" value="20" min="0" max="100" step="1" onchange="executarSimulacaoiFood()">
+                        </div>
+                        <div class="form-group">
+                            <label for="simular-taxa-ifood">Taxa Padrão iFood (%):</label>
+                            <input type="number" id="simular-taxa-ifood" value="22" min="0" max="100" step="0.5" onchange="executarSimulacaoiFood()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Análise de Viabilidade Financeira por Produto</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Produto</th>
+                                    <th>Preço Atual iFood</th>
+                                    <th>Preço c/ Cupom</th>
+                                    <th>Preço c/ Campanha (R$ 5 Fixo)</th>
+                                    <th>Lucro c/ Cupom</th>
+                                    <th>Lucro c/ Campanha</th>
+                                    <th>Avaliação de Margem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-simulador-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: DESPESAS -->
+            <section id="tela-despesas" class="tela-section hidden">
+                <header class="main-header intelligence-header">
+                    <div>
+                        <h1>Gestão de Despesas & Saídas</h1>
+                        <p class="intelligence-subtitle">Lançamento de despesas operacionais, fornecedores e custos</p>
+                    </div>
+                    <button class="saas-btn-primary" onclick="abrirModalDespesa()">+ Nova Despesa</button>
+                </header>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Descrição</th>
+                                    <th>Categoria</th>
+                                    <th>Forma Pagamento</th>
+                                    <th>Valor (R$)</th>
+                                    <th>Observação</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-despesas-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: DASHBOARD REAL -->
+            <section id="tela-dashboard" class="tela-section hidden">
+                <header class="main-header intelligence-header">
+                    <div>
+                        <h1>Dashboard de Performance Real</h1>
+                        <p class="intelligence-subtitle">Indicadores consolidados em tempo real com base nas vendas e despesas do sistema</p>
+                    </div>
+                    <div class="select-filter-wrapper">
+                        <select id="dash-filtro-periodo" onchange="atualizarDashboardReal()" class="saas-select-periodo">
+                            <option value="hoje">Hoje</option>
+                            <option value="7dias">Últimos 7 dias</option>
+                            <option value="30dias" selected>Este Mês (30 dias)</option>
+                            <option value="tudo">Todo o Histórico</option>
+                        </select>
+                    </div>
+                </header>
+
+                <div class="row-metrics-penta" style="margin-bottom: 24px;">
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-faturamento-icon">💰</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Faturamento Total</span>
+                            <h2 id="real-dash-faturamento" class="text-green">R$ 0,00</h2>
+                        </div>
+                    </div>
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-volume-icon">💸</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Despesas Totais</span>
+                            <h2 id="real-dash-despesas" style="color:var(--vermelho-erro)">R$ 0,00</h2>
+                        </div>
+                    </div>
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-ticket-icon">📈</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Lucro Líquido Real</span>
+                            <h2 id="real-dash-lucro" class="text-blue">R$ 0,00</h2>
+                        </div>
+                    </div>
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-vendas-icon">📊</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Margem Líquida %</span>
+                            <h2 id="real-dash-margem">0.0%</h2>
+                        </div>
+                    </div>
+                    <div class="saas-card metric-glow-card">
+                        <div class="metric-icon-box item-clientes-icon">🎯</div>
+                        <div class="metric-data-box">
+                            <span class="metric-label">Ticket Médio</span>
+                            <h2 id="real-dash-ticket">R$ 0,00</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="split-dashboard-grid-charts">
+                    <div class="saas-card stripe-chart-card">
+                        <div class="chart-header-info">
+                            <h3>📈 Evolução do Faturamento e Lucro</h3>
+                        </div>
+                        <div class="stripe-canvas-container">
+                            <canvas id="graficoEvolucaoReal"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="saas-card">
+                        <h3>🏥 Saúde Operacional & Custos Fixos</h3>
+                        <div id="box-alerta-saude-financeira" class="behavior-highlight-box" style="margin-top: 15px; text-align: left; padding: 20px;">
+                            Calculando impacto dos custos fixos...
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: RELATÓRIOS -->
+            <section id="tela-relatorios" class="tela-section hidden">
+                <header class="main-header intelligence-header">
+                    <div>
+                        <h1 id="dash-titulo">Relatórios & Inteligência Avançada</h1>
+                        <p class="intelligence-subtitle" id="dash-subtitulo">Visão estratégica e gráficos consolidados</p>
+                    </div>
+                    <div class="select-filter-wrapper">
+                        <select id="filtro-periodo" onchange="renderizarDashboardMetricas()" class="saas-select-periodo">
+                            <option value="7">Últimos 7 dias</option>
+                            <option value="15">Últimos 15 dias</option>
+                            <option value="30">Últimos 30 dias</option>
+                            <option value="tudo" selected>Todo o Período</option>
+                        </select>
+                        <div class="premium-badge-plan" id="badge-nome-plano">Plano Gestão Pro</div>
+                    </div>
+                </header>
+
+                <div class="premium-dashboard-container">
+                    <div class="saas-row row-metrics-penta">
+                        <div class="saas-card metric-glow-card card-controle-lock">
+                            <div class="metric-icon-box item-faturamento-icon">💰</div>
+                            <div class="metric-data-box">
+                                <span class="metric-label">Faturamento do Dia</span>
+                                <h2 id="new-stat-faturamento">R$ 0,00</h2>
+                            </div>
+                        </div>
+                        <div class="saas-card metric-glow-card card-controle-lock">
+                            <div class="metric-icon-box item-ticket-icon">🎯</div>
+                            <div class="metric-data-box">
+                                <span class="metric-label">Ticket Médio</span>
+                                <h2 id="new-stat-ticket">R$ 0,00</h2>
+                            </div>
+                        </div>
+                        <div class="saas-card metric-glow-card card-controle-lock">
+                            <div class="metric-icon-box item-vendas-icon">🛒</div>
+                            <div class="metric-data-box">
+                                <span class="metric-label">Vendas Realizadas</span>
+                                <h2 id="new-stat-vendas">0</h2>
+                            </div>
+                        </div>
+                        <div class="saas-card metric-glow-card card-gestao-lock">
+                            <div class="metric-icon-box item-volume-icon">📦</div>
+                            <div class="metric-data-box">
+                                <span class="metric-label">Volume de Itens</span>
+                                <h2 id="new-stat-itens">0</h2>
+                            </div>
+                        </div>
+                        <div class="saas-card metric-glow-card card-gestao-lock">
+                            <div class="metric-icon-box item-clientes-icon">👥</div>
+                            <div class="metric-data-box">
+                                <span class="metric-label">Pedidos Atendidos</span>
+                                <h2 id="new-stat-clientes">0</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="saas-row split-dashboard-grid-charts">
+                        <div class="saas-card stripe-chart-card card-controle-lock">
+                            <div class="chart-header-info">
+                                <h3>📈 Faturamento dos Últimos 7 Dias</h3>
+                            </div>
+                            <div class="stripe-canvas-container">
+                                <canvas id="graficoFaturamento"></canvas>
+                            </div>
+                        </div>
+                        <div class="saas-card stripe-chart-card card-gestao-lock">
+                            <div class="chart-header-info">
+                                <h3>📊 Faturamento por Horário</h3>
+                            </div>
+                            <div class="stripe-canvas-container">
+                                <canvas id="graficoHorario"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="saas-row split-three-grid card-gestao-lock">
+                        <div class="saas-card items-list-card">
+                            <div class="card-title-header">
+                                <h3>🛍️ Produtos Mais Vendidos</h3>
+                            </div>
+                            <ul class="premium-vertical-list" id="lista-produtos-ranking-visual"></ul>
+                        </div>
+
+                        <div class="saas-card donut-saas-card">
+                            <div class="card-title-header">
+                                <h3>💳 Formas de Pagamento</h3>
+                            </div>
+                            <div class="donut-canvas-container">
+                                <canvas id="graficoFormasPagamento"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="saas-card movement-behavior-card">
+                            <div class="card-title-header">
+                                <h3>⏰ Horário de Maior Movimento</h3>
+                            </div>
+                            <div class="behavior-highlight-box">
+                                <h2 class="text-purple-neon" id="horario-pico-texto">Sem dados ainda</h2>
+                                <p>Período de pico de vendas</p>
+                            </div>
+                            <div class="mini-line-canvas-container">
+                                <canvas id="miniGraficoMovimento"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="saas-row row-full card-gestao-lock">
+                        <div class="saas-card master-ai-insight-card">
+                            <div class="ai-card-glow-layer"></div>
+                            <div class="ai-header-wrapper">
+                                <div class="ai-title-group">
+                                    <span class="ai-avatar-icon">🤖</span>
+                                    <div>
+                                        <h3>Inteligência de Caixa</h3>
+                                        <p>Insights automáticos gerados em tempo real.</p>
+                                    </div>
+                                </div>
+                                <span class="ai-status-pulse">Mapeando Caixa</span>
+                            </div>
+                            <ul id="container-insights-ia" class="ai-bullet-insights"></ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: CONFIGURAÇÕES -->
+            <section id="tela-configuracoes" class="tela-section hidden">
+                <header class="main-header">
+                    <h1>Configurações Gerais do Delivery & Sistema</h1>
+                </header>
+
+                <div class="card" style="margin-bottom: 24px;">
+                    <h3>📌 Custos Fixos Mensais (R$/mês)</h3>
+                    <p style="color:var(--texto-mutado); font-size:13px; margin-bottom:15px;">Estes custos alimentam o cálculo do Markup Ideal e do Custo Fixo por Pedido.</p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Pró-labore (Seu Salário) R$:</label>
+                            <input type="number" id="cfg-pro-labore" step="100" value="0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Aluguel R$:</label>
+                            <input type="number" id="cfg-aluguel" step="50" value="0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Água R$:</label>
+                            <input type="number" id="cfg-agua" step="10" value="0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Luz / Energia R$:</label>
+                            <input type="number" id="cfg-luz" step="20" value="0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Gás R$:</label>
+                            <input type="number" id="cfg-gas" step="10" value="0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Funcionários / Folha R$:</label>
+                            <input type="number" id="cfg-funcionarios" step="100" value="0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Encargos (FGTS/INSS) R$:</label>
+                            <input type="number" id="cfg-encargos" step="50" value="0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Provisões (Férias/13º) R$:</label>
+                            <input type="number" id="cfg-provisoes" step="50" value="0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Vale Transporte / Combustível R$:</label>
+                            <input type="number" id="cfg-transporte" step="20" value="0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Sistema de Gestão / Software R$:</label>
+                            <input type="number" id="cfg-sistema" step="10" value="0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Marketing / Tráfego Pago R$:</label>
+                            <input type="number" id="cfg-marketing" step="50" value="0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Contabilidade / MEI R$:</label>
+                            <input type="number" id="cfg-contabilidade" step="20" value="0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: 24px;">
+                    <h3>📦 Custos Variáveis & Metas de Precificação</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Taxa Média do Cartão (%):</label>
+                            <input type="number" id="cfg-taxa-cartao" step="0.1" value="3.95" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Imposto (MEI / Simples %):</label>
+                            <input type="number" id="cfg-imposto" step="0.1" value="4.0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>🎯 Lucro Desejado (%):</label>
+                            <input type="number" id="cfg-lucro-desejado" step="0.5" value="18.0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Nº Est. de Itens Vendidos/Mês:</label>
+                            <input type="number" id="cfg-estimativa-pedidos" value="200" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: 24px;">
+                    <h3>📱 Taxas das Plataformas de Delivery (%)</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>iFood (%):</label>
+                            <input type="number" id="cfg-taxa-ifood" step="0.5" value="22.0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Brendi (%):</label>
+                            <input type="number" id="cfg-taxa-brendi" step="0.5" value="5.0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>99Food Flex (%):</label>
+                            <input type="number" id="cfg-taxa-99food" step="0.5" value="12.0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                        <div class="form-group">
+                            <label>Outra Plataforma (%):</label>
+                            <input type="number" id="cfg-taxa-outra" step="0.5" value="10.0" onchange="salvarConfiguracoesGerais()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>👥 Cadastro de Funcionários / Operadores</h3>
+                    <form id="form-usuario" onsubmit="salvarUsuario(event)" style="margin-bottom:20px;">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="user-nome">Nome do Funcionário</label>
+                                <input type="text" id="user-nome" required placeholder="Ex: João Silva">
+                            </div>
+                            <div class="form-group">
+                                <label for="user-cargo">Cargo / Função</label>
+                                <input type="text" id="user-cargo" required placeholder="Ex: Operador de Caixa">
+                            </div>
+                        </div>
+                        <button type="submit" class="saas-btn-primary">+ Cadastrar Funcionário</button>
+                    </form>
+
+                    <div class="table-container">
+                        <table id="tabela-usuarios" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Cargo / Função</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MODAIS DO SISTEMA -->
+            <div id="modal-pagamento" class="modal-overlay hidden">
+                <div class="modal-card">
+                    <h3>Forma de Pagamento</h3>
+                    <p style="margin-bottom: 20px; color: var(--texto-mutado);">Selecione como o cliente vai pagar:</p>
+                    <div class="pagamento-opcoes">
+                        <button class="btn-opcao-pg" onclick="confirmarVendaComPagamento('Dinheiro')">💵 Dinheiro</button>
+                        <button class="btn-opcao-pg" onclick="confirmarVendaComPagamento('Pix')">📱 PIX</button>
+                        <button class="btn-opcao-pg" onclick="confirmarVendaComPagamento('Crédito')">💳 Cartão Crédito</button>
+                        <button class="btn-opcao-pg" onclick="confirmarVendaComPagamento('Débito')">💳 Cartão Débito</button>
+                        <button class="btn-opcao-pg" style="border-color: #ff9f0a; color: #ff9f0a; background-color: rgba(255, 159, 10, 0.05);" onclick="confirmarVendaComPagamento('Pendente')">📝 Pendurar Conta (Fiado)</button>
+                    </div>
+                    <button class="btn-cancelar-modal" onclick="fecharModalPagamento()">Voltar ao Carrinho</button>
+                </div>
+            </div>
+
+            <div id="modal-troco" class="modal-overlay hidden">
+                <div class="modal-card">
+                    <h3 style="color: #ff9f0a;">Pagamento em Dinheiro</h3>
+                    <p style="margin-bottom: 15px; color: var(--texto-mutado);">Informe o valor recebido para calcular o troco:</p>
+                    <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px solid var(--prata-detalhes); margin-bottom: 15px;">
+                        <span style="font-size: 12px; color: var(--texto-mutado); text-transform: uppercase;">Valor da Conta:</span>
+                        <div id="troco-valor-conta" style="font-size: 24px; font-weight: 800; color: #ffffff;">R$ 0,00</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-dinheiro-recebido">Valor Entregue pelo Cliente (R$)</label>
+                        <input type="number" id="input-dinheiro-recebido" step="0.01" placeholder="Ex: 50.00" autofocus>
+                    </div>
+                    <div style="background: rgba(52, 199, 89, 0.05); border: 1px solid rgba(52, 199, 89, 0.3); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                        <span style="font-size: 12px; color: var(--texto-mutado); text-transform: uppercase;">Troco a Devolver:</span>
+                        <div id="troco-valor-resultado" style="font-size: 32px; font-weight: 800; color: var(--verde-sucesso);">R$ 0,00</div>
+                    </div>
+                    <button class="btn-sucesso" onclick="finalizarDinheiroComTroco()">Concluir e Emitir Cupom</button>
+                    <button class="btn-cancelar-modal" style="margin-top:15px; display:block;" onclick="fecharModalTroco()">Voltar</button>
+                </div>
+            </div>
+
+            <div id="modal-cupom" class="modal-overlay hidden">
+                <div class="modal-card" style="width: 380px; background: #ffffff; color: #000000; padding: 20px; border-radius: 4px;">
+                    <pre id="conteudo-cupom-termico" style="font-family: monospace; font-size: 12px; text-align: left; color: #000000; margin: 0; white-space: pre;"></pre>
+                    <div style="margin-top: 20px; display: flex; gap: 10px;">
+                        <button onclick="dispararImpressaoTermica()" style="flex:1; background: #34c759; color:white; border:none; padding:12px; font-weight:bold; cursor:pointer; border-radius:4px;">🖨️ Imprimir Cupom</button>
+                        <button onclick="fecharModalCupom()" style="background: #7e8a9b; color:white; border:none; padding:12px; font-weight:bold; cursor:pointer; border-radius:4px;">Fechar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="modal-ingrediente" class="modal-overlay hidden">
+                <div class="modal-card">
+                    <h3>Cadastrar Nova Compra / Ingrediente</h3>
+                    <form id="form-ingrediente" onsubmit="salvarIngrediente(event)">
+                        <div class="form-group">
+                            <label>Nome do Ingrediente *:</label>
+                            <input type="text" id="ing-nome" required placeholder="Ex: Pão Brioche, Blend Carne, Açaí">
+                        </div>
+                        <div class="form-group">
+                            <label>Categoria:</label>
+                            <input type="text" id="ing-categoria" placeholder="Ex: Insumos, Laticínios, Frutas">
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Valor Pago (R$) *:</label>
+                                <input type="number" id="ing-valor" step="0.01" min="0" required placeholder="Ex: 120.00">
+                            </div>
+                            <div class="form-group">
+                                <label>Qtd. Comprada *:</label>
+                                <input type="number" id="ing-quantidade" step="0.001" min="0.001" required placeholder="Ex: 5">
+                            </div>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Unidade de Compra *:</label>
+                                <select id="ing-unidade" required class="saas-select-periodo" style="width: 100%; padding: 10px;">
+                                    <option value="kg">Quilograma (kg)</option>
+                                    <option value="g">Grama (g)</option>
+                                    <option value="l">Litro (l)</option>
+                                    <option value="ml">Mililitro (ml)</option>
+                                    <option value="un">Unidade (Un)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Perda / Fator Correção (%):</label>
+                                <input type="number" id="ing-perda" step="0.1" min="0" max="99" value="0" placeholder="Ex: 10 para 10%">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button type="submit" class="btn-sucesso" style="flex:1;">Salvar Compra de Insumo</button>
+                            <button type="button" class="btn-cancelar-modal" onclick="fecharModal('modal-ingrediente')">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="modal-novo-produto-catalogo" class="modal-overlay hidden">
+                <div class="modal-card">
+                    <h3>Cadastrar Produto no Catálogo</h3>
+                    <form id="form-produto-novo" onsubmit="salvarProdutoCatalogo(event)">
+                        <div class="form-group">
+                            <label for="prod-codigo">Código de Barras / Identificador:</label>
+                            <input type="text" id="prod-codigo" required placeholder="Ex: 78912345 ou 101">
+                        </div>
+                        <div class="form-group">
+                            <label for="prod-nome">Nome do Produto:</label>
+                            <input type="text" id="prod-nome" required placeholder="Ex: Açaí 500ml, X-Salada">
+                        </div>
+                        <div class="form-group">
+                            <label for="prod-preco">Preço de Venda Praticado (R$):</label>
+                            <input type="number" id="prod-preco" step="0.01" required placeholder="Ex: 25.00">
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button type="submit" class="btn-sucesso" style="flex:1;">Salvar no Catálogo</button>
+                            <button type="button" class="btn-cancelar-modal" onclick="fecharModal('modal-novo-produto-catalogo')">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="modal-despesa" class="modal-overlay hidden">
+                <div class="modal-card">
+                    <h3>Registrar Nova Despesa</h3>
+                    <form id="form-despesa" onsubmit="salvarDespesa(event)">
+                        <div class="form-group">
+                            <label>Descrição da Despesa *:</label>
+                            <input type="text" id="desp-descricao" required placeholder="Ex: Compra de Embalagens, Conta de Luz">
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Valor (R$) *:</label>
+                                <input type="number" id="desp-valor" step="0.01" min="0.01" required placeholder="Ex: 150.00">
+                            </div>
+                            <div class="form-group">
+                                <label>Categoria *:</label>
+                                <select id="desp-categoria" required class="saas-select-periodo" style="width: 100%; padding: 10px;">
+                                    <option value="Insumos / Matéria Prima">Insumos / Matéria Prima</option>
+                                    <option value="Embalagens">Embalagens</option>
+                                    <option value="Aluguel">Aluguel</option>
+                                    <option value="Água e Luz">Água e Luz</option>
+                                    <option value="Pessoal / Salários">Pessoal / Salários</option>
+                                    <option value="Marketing">Marketing</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Forma de Pagamento:</label>
+                            <select id="desp-pagamento" class="saas-select-periodo" style="width: 100%; padding: 10px;">
+                                <option value="Pix">Pix</option>
+                                <option value="Dinheiro">Dinheiro</option>
+                                <option value="Cartão">Cartão</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button type="submit" class="btn-sucesso" style="flex:1;">Salvar Despesa</button>
+                            <button type="button" class="btn-cancelar-modal" onclick="fecharModal('modal-despesa')">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="modal-entrada-caixa" class="modal-overlay hidden">
+                <div class="modal-card">
+                    <h3>Nova Entrada de Caixa / Suprimento</h3>
+                    <form id="form-entrada-caixa" onsubmit="salvarEntradaCaixa(event)">
+                        <div class="form-group">
+                            <label>Descrição / Origem *:</label>
+                            <input type="text" id="ent-descricao" required placeholder="Ex: Suprimento Inicial de Troco">
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Valor (R$) *:</label>
+                                <input type="number" id="ent-valor" step="0.01" min="0.01" required placeholder="Ex: 100.00">
+                            </div>
+                            <div class="form-group">
+                                <label>Forma de Pagamento *:</label>
+                                <select id="ent-pagamento" class="saas-select-periodo" style="width: 100%; padding: 10px;">
+                                    <option value="Dinheiro">Dinheiro</option>
+                                    <option value="Pix">Pix</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button type="submit" class="btn-sucesso" style="flex:1;">Registrar Entrada</button>
+                            <button type="button" class="btn-cancelar-modal" onclick="fecharModal('modal-entrada-caixa')">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="modal-upgrade" class="modal-overlay hidden">
+                <div class="modal-card" style="width: 440px; border-color: var(--laranja-alerta); box-shadow: 0 0 25px rgba(255, 159, 10, 0.15);">
+                    <div style="font-size: 40px; margin-bottom: 15px;">🔒</div>
+                    <h3 style="color: #ffffff; font-size: 20px; margin-bottom: 12px;">Recurso Bloqueado</h3>
+                    <p style="color: var(--texto-mutado); font-size: 14px; margin-bottom: 25px; line-height: 1.6; padding: 0 10px;">
+                        Esta aba de <strong>Módulos de Inteligência Avançada</strong> é exclusiva para assinantes dos planos superiores.
+                    </p>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <a href="https://wa.me/5521990350738?text=Olá!%20Gostaria%20de%20liberar%20os%20módulos%20de%20gestão%20do%20PDV." 
+                           target="_blank" class="btn-sucesso" style="text-decoration: none; text-align: center;">
+                            🚀 Solicitar Liberação do Módulo
+                        </a>
+                        <button onclick="fecharModalUpgrade()" class="btn-cancelar-modal" style="margin-top: 5px;">Voltar ao Sistema</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="modal-baixa-pendente" class="modal-overlay hidden">
+                <div class="modal-card">
+                    <h3>Receber Conta Pendente</h3>
+                    <p id="modal-baixa-info" style="margin-bottom: 20px; color: var(--texto-mutado);"></p>
+                    <div class="pagamento-opcoes">
+                        <button class="btn-opcao-pg" onclick="processarBaixaReal('Dinheiro')">💵 Dinheiro</button>
+                        <button class="btn-opcao-pg" onclick="processarBaixaReal('Pix')">📱 PIX</button>
+                        <button class="btn-opcao-pg" onclick="processarBaixaReal('Crédito')">💳 Cartão Crédito</button>
+                        <button class="btn-opcao-pg" onclick="processarBaixaReal('Débito')">💳 Cartão Débito</button>
+                    </div>
+                    <button class="btn-cancelar-modal" onclick="fecharModalBaixa()">Cancelar Operação</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+    <audio id="som-bip" src="https://assets.mixkit.co/active_storage/sfx/911/911-200.wav" preload="auto"></audio>
+
+    <script src="app.js"></script>
+</body>
+</html>

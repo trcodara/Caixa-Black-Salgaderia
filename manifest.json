@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "short_name": "TRCodara",
+  "name": "TRCodara - Sistema PDV",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#0a0b0d",
+  "display": "standalone",
+  "theme_color": "#0088ff",
+  "orientation": "any"
+}
