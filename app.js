@@ -2,8 +2,8 @@
 // 🏢 CENTRAL DE CLIENTES E LICENÇAS (TRCODARA PDV & GESTÃO)
 // ==========================================================================
 const CONFIG_CLIENTES = {
-    "RECANTOBAIANO2026": {
-        nome: "Recanto Baiano",
+    "BLACKSALGADERIA": {
+        nome: "Black Salgaderia",
         plano: "gestao", 
         urlPlanilha: "https://script.google.com/macros/s/AKfycbxesDgfZW6hLLTeaRgbHikoHVgxtsX05SSDwWyTYTIDrAnNkhBV8nQFH_k3aM_hHA6i/exec"
     },
